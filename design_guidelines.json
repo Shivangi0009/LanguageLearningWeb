@@ -1,0 +1,144 @@
+{
+  "theme_and_archetype": {
+    "primary_archetype": "Archetype 4 (Swiss & High-Contrast)",
+    "secondary_influence": "Editorial / Luxury",
+    "theme": "Light and Dark Toggle",
+    "reasoning": "To explicitly avoid Duolingo clones and child-like gamification, we are treating language learning as an Ivy League/MasterClass level pursuit. High structural clarity, function-first, generous whitespace, paired with elegant typography."
+  },
+  "typography": {
+    "font_families": {
+      "heading": "Cormorant Garamond, serif",
+      "body": "Outfit, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "scale": {
+      "h1": "text-5xl sm:text-6xl tracking-tighter leading-none font-serif",
+      "h2": "text-3xl sm:text-4xl tracking-tight leading-tight font-serif",
+      "h3": "text-xl sm:text-2xl tracking-normal font-sans font-medium",
+      "body": "text-base leading-relaxed font-sans",
+      "overline": "text-xs tracking-[0.2em] uppercase font-mono text-muted-foreground",
+      "caption": "text-sm font-mono"
+    },
+    "rules": [
+      "Headings must use Cormorant Garamond. Avoid bolding headings; use Regular or Medium.",
+      "Overlines must be uppercase, tracking-[0.2em], and use JetBrains Mono.",
+      "Never center text by default. Asymmetrical left-aligned typography is preferred."
+    ],
+    "installation_instructions": "Add Google Fonts: Cormorant Garamond, Outfit, JetBrains Mono"
+  },
+  "colors": {
+    "light": {
+      "background": "#F8F8F6",
+      "surface": "#FFFFFF",
+      "border": "#E5E5E0",
+      "text_primary": "#111111",
+      "text_secondary": "#555555",
+      "primary": "#D94532",
+      "primary_hover": "#B33727",
+      "primary_foreground": "#FFFFFF",
+      "success": "#2B5C49",
+      "warning": "#E8A317",
+      "muted": "#F0F0EE"
+    },
+    "dark": {
+      "background": "#0D0D0C",
+      "surface": "#161615",
+      "border": "#292927",
+      "text_primary": "#F5F5F0",
+      "text_secondary": "#A0A09A",
+      "primary": "#ED5E4A",
+      "primary_hover": "#F07B6A",
+      "primary_foreground": "#111111",
+      "success": "#347A5D",
+      "warning": "#F5C242",
+      "muted": "#1F1F1D"
+    },
+    "rules": [
+      "Use Terracotta Red (#D94532) strictly for primary actions, CTAs, and active states. Limit its use to maintain its visual power.",
+      "Backgrounds should never be pure white or pure black; use the tinted neutrals provided.",
+      "Hover state color must be explicitly defined (e.g., hover:bg-[#B33727])."
+    ]
+  },
+  "spacing_and_layout": {
+    "philosophy": "Generous Spacing. Use 2-3x more padding than standard apps.",
+    "bento_grid": "Mode B (Control Room) for dashboards. grid-cols-1 md:grid-cols-4. gap-6. Every pixel utilized.",
+    "container_padding": "p-8 to p-12 for inner sections.",
+    "alignment": "Mobile-first, left-aligned by default. Avoid symmetrical centering.",
+    "borderRadius": "rounded-sm (2px) to rounded-md (6px) maximum. No pill-shaped buttons or bubbly cards. Crisp and editorial."
+  },
+  "components": {
+    "cards": {
+      "style": "Flat background, 1px subtle border, no shadow default. Sharp or 2px radius.",
+      "hover": "hover:-translate-y-1 hover:shadow-lg hover:border-black/20 transition-all duration-300"
+    },
+    "flashcards": {
+      "structure": "3D perspective wrapper. The card has a front and back face. Use transform-style-preserve-3d and backface-hidden.",
+      "flip_animation": "Framer Motion rotateY. Duration 0.6s, spring physics.",
+      "visuals": "Tactile feel. Minimalist content. A large word in the center (font-serif), phonetic spelling below it (font-mono)."
+    },
+    "sidebar": {
+      "style": "Extremely clean. No heavy backgrounds. 1px right border. Use Phosphor Icons (duotone)."
+    },
+    "buttons": {
+      "primary": "Solid Terracotta background, stark white text, crisp edges (rounded-sm).",
+      "secondary": "Transparent background, 1px border, text-primary.",
+      "ghost": "No border, hover state applies a muted background."
+    },
+    "toast": {
+      "style": "Glassmorphism: backdrop-blur-xl bg-white/70 dark:bg-black/60, 1px border. Sonner library recommended."
+    }
+  },
+  "motion": {
+    "principles": [
+      "Framer Motion for complex interactions (Flashcard flips, layout transitions).",
+      "Staggered entrances for dashboard grids (delay: 0.05 * index).",
+      "Micro-interactions on hover (slight translate-y, border color shift)."
+    ]
+  },
+  "media": {
+    "icons": {
+      "library": "@phosphor-icons/react",
+      "style": "Duotone or regular weight, scaling nicely with text."
+    },
+    "images": [
+      {
+        "category": "hero_abstract",
+        "url": "https://images.pexels.com/photos/7307561/pexels-photo-7307561.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Minimalist abstract composition featuring geometric shapes, used for landing page hero section."
+      },
+      {
+        "category": "lesson_context_vintage",
+        "url": "https://images.unsplash.com/photo-1676302477502-fa8a634aaa8e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1NzZ8MHwxfHNlYXJjaHwxfHx2aW50YWdlJTIwZGljdGlvbmFyeSUyMG1hY3JvJTIwcGhvdG9ncmFwaHl8ZW58MHx8fHwxNzgxNTE4MDcwfDA&ixlib=rb-4.1.0&q=85",
+        "description": "An open vintage dictionary, useful for 'Words Learned' or Vocabulary section banners."
+      },
+      {
+        "category": "community_conversations",
+        "url": "https://images.unsplash.com/photo-1590650046871-92c887180603?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxOTB8MHwxfHNlYXJjaHwxfHxwZW9wbGUlMjB0YWxraW5nJTIwY2FmZSUyMHN1bm55fGVufDB8fHx8MTc4MTUxODA3MHww&ixlib=rb-4.1.0&q=85",
+        "description": "Women chatting at a cafe, to be used for the 'Conversation Practice' module card."
+      }
+    ],
+    "rules": [
+      "Images should be desaturated slightly or have a subtle grain overlay to match the high-end editorial vibe.",
+      "Hero images must not overpower the typography. Use max-h-[80vh] for hero visuals."
+    ]
+  },
+  "route_blueprint": {
+    "/": "Split screen layout. Left: H1 in Cormorant Garamond, CTA button. Right: hero_abstract image. Below fold: Marquee of languages, Bento grid of features.",
+    "/login": "Stark minimalist page. Centered card. No complex illustrations. Clean form fields with 1px border. Google Auth button matches outline style.",
+    "/register": "Matches login, with additional fields.",
+    "/dashboard": "Sidebar on the left. Top header with user profile & settings toggle. Main area: 'Welcome back' (H2 serif). Top row: 4 stat cards (XP, Streak, Words, Accuracy). Middle row: Wide Chart (Recharts) for weekly progress + Tall list for recent lessons.",
+    "/lessons": "Grid layout (grid-cols-1 md:grid-cols-3). Each lesson card has an overline (Difficulty), a Serif title (e.g., 'Past Participles'), and a progress bar.",
+    "/flashcards": "Immersive focus mode. No sidebar. Top bar with exit button and progress. Center: Large interactive 3D flip card with TTS icon. Bottom: Spaced repetition buttons (Hard, Good, Easy) using color codes.",
+    "/quiz": "Distraction-free layout. Progress bar at top. Large typography for questions. Clean, flat buttons for multiple choice options. Instant color feedback (Green/Red border) upon selection."
+  },
+  "instructions_to_main_agent": [
+    "Install dependencies: react-router-dom, framer-motion, @phosphor-icons/react, recharts, sonner, clsx, tailwind-merge.",
+    "Configure tailwind.config.js with the provided color palette (light/dark) and font families (Cormorant Garamond, Outfit, JetBrains Mono).",
+    "Create Shadcn components but OVERRIDE their default border radii to be rounded-sm (2px), and remove default drop-shadows to match the 'Swiss & High-Contrast' crispness.",
+    "Implement the flashcard flip animation strictly using Framer Motion with preserve-3d.",
+    "Add 'data-testid' to ALL interactive elements for robust testing (e.g., data-testid='login-submit-button', data-testid='flashcard-flip').",
+    "Ensure dark mode is fully functional using Tailwind's 'dark:' class variant.",
+    "TTS should utilize the native browser Web Speech API. Do not install heavy external audio libraries.",
+    "Claude Sonnet 4.5 AI features should be integrated gracefully with loading states (e.g., glowing text pulse)."
+  ]
+}
