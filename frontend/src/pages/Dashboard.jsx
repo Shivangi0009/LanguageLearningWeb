@@ -59,8 +59,8 @@ export default function Dashboard() {
             </div>
             <div className="font-mono text-xs text-muted-foreground">last 7 days</div>
           </div>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
+          <div style={{ width: "100%", height: 256 }}>
+            <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={200}>
               <LineChart data={chartData}>
                 <CartesianGrid strokeDasharray="2 2" stroke="hsl(var(--border))" />
                 <XAxis dataKey="day" stroke="hsl(var(--muted-foreground))" fontSize={11} />
@@ -126,8 +126,8 @@ export default function Dashboard() {
         <div className="lg:col-span-2 border border-border p-6 bg-card">
           <div className="overline">Lessons completed</div>
           <div className="font-serif text-2xl mt-1 mb-6">Progress over time</div>
-          <div className="h-52">
-            <ResponsiveContainer width="100%" height="100%">
+          <div style={{ width: "100%", height: 208 }}>
+            <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={180}>
               <BarChart data={chartData}>
                 <CartesianGrid strokeDasharray="2 2" stroke="hsl(var(--border))" />
                 <XAxis dataKey="day" stroke="hsl(var(--muted-foreground))" fontSize={11} />
