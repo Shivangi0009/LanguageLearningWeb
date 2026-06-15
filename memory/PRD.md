@@ -57,3 +57,24 @@ Build a modern, full-stack Language Learning Web App with auth (Email/Password +
 1. Email reset flow with Resend or SMTP
 2. AI-recommend integration in Dashboard ("Recommended for you" panel)
 3. PWA / offline mode
+
+## Iteration 2 (2026-06-15) — Implemented
+- ✅ Real email-based password reset via Resend (`/auth/forgot` + `/auth/reset`)
+  - 1-hour token TTL, single-use, no-leak response, MongoDB `password_resets` collection
+  - HTML email template with editorial brand styling
+  - Frontend pages: `/forgot` (with success state) and `/reset-password?token=...`
+- ✅ Microphone-based pronunciation scoring (Web Speech `SpeechRecognition` + Levenshtein)
+  - Chrome/Edge only with graceful "speech-unsupported" fallback for Firefox/Safari
+  - Scoring labels: Excellent (≥90%) / Good (≥75%) / Close (≥50%) / Try again
+  - Auto-rewards +5 XP on ≥50% scores, logs accuracy via `/api/progress/update`
+  - Available on `/lessons/pronunciation` (all words) and on each Flashcard front face
+
+## Remaining Backlog
+### P1
+- "Recommended for you" panel on Dashboard powered by `/api/ai/recommend`
+- True PDF export of progress
+### P2
+- Listening drills (audio + transcription input)
+- Social share for achievements (OG image generation)
+- Offline mode (PWA + IndexedDB)
+- Multi-language UI (i18n)
