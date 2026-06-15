@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
-import { SpeakerHigh, Heart, ArrowLeft, ArrowRight, Shuffle, Sparkle } from "@phosphor-icons/react";
+import { SpeakerHigh, Heart, ArrowLeft, ArrowRight, Shuffle, Sparkle, Microphone } from "@phosphor-icons/react";
 import { VOCAB, LANGUAGES } from "../lib/mockData";
 import { useProgress } from "../context/ProgressContext";
 import api from "../lib/api";
 import { speak } from "../lib/tts";
+import PronunciationCheck from "../components/PronunciationCheck";
 
 export default function Flashcards() {
   const { language, update } = useProgress();
@@ -102,7 +103,10 @@ export default function Flashcards() {
                   className="mt-8 inline-flex items-center gap-2 border border-border px-4 py-2 hover:bg-muted">
                   <SpeakerHigh size={16} weight="duotone"/> Hear pronunciation
                 </button>
-                <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground absolute bottom-6">tap to flip</div>
+                <div className="mt-4 w-full max-w-xs" onClick={(e) => e.stopPropagation()}>
+                  <PronunciationCheck word={card.word} langTag={lang.tag} compact />
+                </div>
+                <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground absolute bottom-6">tap card to flip</div>
               </div>
               {/* Back */}
               <div className="absolute inset-0 backface-hidden border border-border bg-card flex flex-col items-center justify-center p-10 [transform:rotateY(180deg)]">

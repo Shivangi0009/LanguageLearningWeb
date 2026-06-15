@@ -1,0 +1,45 @@
+{
+  "summary": "Iteration 2 end-to-end testing of password reset (Resend) + pronunciation feature. Backend: 23/23 pytest tests pass (100%) including 6 new password-reset tests (forgot creates record + 1h expiry, no-leak on unknown email, invalid/expired/short-password/replay all return 400, full happy path: forgot->reset->login(new)->replay-blocked->revert). Frontend: /forgot + /reset-password (no token, with token + mismatch, full happy-path with real Mongo token) all pass; redirect to /login confirmed. Pronunciation feature: critical missing-import bug found and fixed in LessonDetail.jsx — PronunciationCheck was used but not imported, causing 'PronunciationCheck is not defined' runtime error wiping the /lessons/pronunciation page. After fix, 8 pronunciation-check cards render with pron-listen + pron-record on /lessons/pronunciation, and PronunciationCheck renders on the Flashcards front face. Test seed password reverted to Pass1234! at end.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "LessonDetail.jsx (PronunciationList)", "issue": "FIXED. `PronunciationCheck` was referenced at line 154 but never imported. Caused uncaught ReferenceError and the React error overlay covering /lessons/pronunciation. Added `import PronunciationCheck from '../components/PronunciationCheck';`.", "selector": "[data-testid='pronunciation-check']", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Dashboard", "issues": ["Recharts ResponsiveContainer warning 'width(-1)/height(-1)' is still emitted on dashboard load (pre-existing from iteration 1, not regressed)."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/backend/tests/test_password_reset.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "(Optional) Add an ErrorBoundary around PronunciationList / lesson sub-renderers so a runtime error in one row does not blank the whole page.",
+    "(Optional) Resolve Recharts ResponsiveContainer width/height(-1) warning carried over from iteration 1.",
+    "(Optional) Consider also gating /reset-password missing-token state via a cleaner empty-state UI with a 'Request a new link' button (a text link already exists)."
+  ],
+  "critical_code_review_comments": [
+    "server.py forgot endpoint builds reset_url from request `origin` header; if a non-browser client (curl) calls /api/auth/forgot the URL becomes 'reset-password?token=...' without scheme/host. Acceptable for browser flows but consider a configured PUBLIC_APP_URL env fallback.",
+    "server.py imports `resend` at module top — if RESEND_API_KEY is rotated the process must restart since `resend.api_key` is set once at import.",
+    "ResetPassword.jsx: when token is missing the page shows 'link missing/invalid' but still mounts the navigate hook — fine, just note it does not auto-redirect; user must click the /forgot link manually (matches review requirements).",
+    "PronunciationCheck.jsx: when 'not-allowed' permission is thrown, toast.error fires; consider also setting an in-component permission flag so subsequent record attempts show a persistent helper, not just a transient toast.",
+    "LessonDetail.jsx had no static lint catching the missing import — recommend turning on `no-undef` in eslint config to catch this class of bug pre-deploy."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py",
+    "/app/backend/tests/test_password_reset.py",
+    "/app/frontend/src/pages/LessonDetail.jsx"
+  ],
+  "success_rate": {"backend": "100% (23/23)", "frontend": "100% after fix (was blocked on /lessons/pronunciation pre-fix)"},
+  "test_credentials": "test.learner@linguaswiss.dev / Pass1234!  (password was rotated through BrandNew9! during the happy-path test, then reverted to Pass1234! by the cleanup step in test_reset_full_happy_path_and_replay; manually re-verified by logging in for the pronunciation tests).",
+  "seed_data_creation": "Inserted one synthetic expired password_resets doc per test run (test_reset_expired_token_400); transient TEST_-prefixed signup users from existing suite. No production data modified.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "All iteration-2 features verified passing. Pronunciation works in Playwright Chromium (records=8, unsupported=0) — speech-unsupported branch was NOT exercised in CI but the gating code path exists. If iterating further on this feature, test with a browser context that disables SpeechRecognition (e.g. Firefox) to cover the speech-unsupported testid. Real Resend email delivery only reaches the verified account owner inbox; the password_resets Mongo doc + token flow is the source of truth for automated tests.",
+  "rca of the issue": "BUG: /lessons/pronunciation showed React error overlay 'PronunciationCheck is not defined'. RCA: PronunciationList in LessonDetail.jsx (line 154) instantiated <PronunciationCheck/> but the component import line was never added when the feature was wired in. ResolveD: appended `import PronunciationCheck from '../components/PronunciationCheck';` to imports at top of LessonDetail.jsx. Verified by re-running playwright — 8 pronunciation-check + 8 pron-listen + 8 pron-record present, no runtime error overlay."
+}

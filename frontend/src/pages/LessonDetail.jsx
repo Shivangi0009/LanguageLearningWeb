@@ -5,6 +5,7 @@ import { ArrowLeft, SpeakerHigh, CheckCircle } from "@phosphor-icons/react";
 import { VOCAB, GRAMMAR, PHRASES, CONVERSATIONS, LANGUAGES, LESSONS } from "../lib/mockData";
 import { useProgress } from "../context/ProgressContext";
 import { speak } from "../lib/tts";
+import PronunciationCheck from "../components/PronunciationCheck";
 
 export default function LessonDetail() {
   const { category } = useParams();
@@ -138,21 +139,24 @@ function ConversationList({ language, langTag }) {
 function PronunciationList({ language, langTag }) {
   const list = VOCAB[language] || [];
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      {list.map(w => (
-        <div key={w.id} className="border border-border bg-card p-6 flex items-center gap-6">
-          <div className="flex-1">
-            <div className="font-serif text-2xl">{w.word}</div>
-            <div className="font-mono text-xs text-muted-foreground mt-1">{w.phonetic}</div>
+    <div className="space-y-4">
+      <div className="border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
+        Tap <span className="text-foreground font-medium">Speak</span> and pronounce the word — we'll score your accuracy.
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {list.map(w => (
+          <div key={w.id} className="border border-border bg-card p-6">
+            <div className="flex items-baseline justify-between">
+              <div className="font-serif text-2xl">{w.word}</div>
+              <div className="font-mono text-xs text-muted-foreground">{w.phonetic}</div>
+            </div>
+            <div className="text-xs text-muted-foreground mt-1">{w.translation}</div>
+            <div className="mt-4">
+              <PronunciationCheck word={w.word} langTag={langTag} compact />
+            </div>
           </div>
-          <button onClick={() => speak(w.word, langTag, 0.8)} className="border border-primary text-primary px-4 py-2 hover:bg-primary hover:text-primary-foreground transition text-sm">
-            Slow
-          </button>
-          <button onClick={() => speak(w.word, langTag, 1.0)} className="bg-primary text-primary-foreground px-4 py-2 hover:bg-primary/90 transition text-sm">
-            Normal
-          </button>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }

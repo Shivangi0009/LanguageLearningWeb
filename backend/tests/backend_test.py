@@ -85,6 +85,12 @@ class TestAuth:
         assert r.status_code == 200
         assert r.json().get("ok") is True
 
+    def test_forgot_unknown_email_no_leak(self, http):
+        # Should also return 200/ok even for non-existent emails
+        r = http.post(f"{API}/auth/forgot", json={"email": f"TEST_unknown_{uuid.uuid4().hex[:6]}@nope.dev"})
+        assert r.status_code == 200
+        assert r.json().get("ok") is True
+
     def test_logout(self, http, auth_headers):
         r = http.post(f"{API}/auth/logout", headers=auth_headers)
         assert r.status_code == 200

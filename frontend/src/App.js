@@ -10,6 +10,7 @@ import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Forgot from "./pages/Forgot";
+import ResetPassword from "./pages/ResetPassword";
 import AuthCallback from "./pages/AuthCallback";
 import Dashboard from "./pages/Dashboard";
 import Lessons from "./pages/Lessons";
@@ -42,6 +43,7 @@ function AppRouter() {
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/forgot" element={<Forgot />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
 
       <Route element={<Protected><AppLayout /></Protected>}>
         <Route path="/choose-language" element={<LanguageSelect />} />

@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
-import os, logging, uuid, jwt, bcrypt, httpx
+import os, logging, uuid, jwt, bcrypt, httpx, asyncio, resend
 from pathlib import Path
 from pydantic import BaseModel, Field, EmailStr, ConfigDict
 from typing import List, Optional
@@ -20,6 +20,11 @@ MONGO_URL = os.environ['MONGO_URL']
 DB_NAME = os.environ['DB_NAME']
 JWT_SECRET = os.environ['JWT_SECRET']
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY', '')
+RESEND_API_KEY = os.environ.get('RESEND_API_KEY', '')
+SENDER_EMAIL = os.environ.get('SENDER_EMAIL', 'onboarding@resend.dev')
+APP_NAME = os.environ.get('APP_NAME', 'Lingua/Swiss')
+if RESEND_API_KEY:
+    resend.api_key = RESEND_API_KEY
 
 client = AsyncIOMotorClient(MONGO_URL)
 db = client[DB_NAME]
@@ -43,6 +48,10 @@ class LoginReq(BaseModel):
 
 class ForgotReq(BaseModel):
     email: EmailStr
+
+class ResetReq(BaseModel):
+    token: str
+    new_password: str
 
 class ProgressUpdate(BaseModel):
     xp_delta: int = 0
@@ -213,12 +222,101 @@ async def login(body: LoginReq):
 
 
 @api.post("/auth/forgot")
-async def forgot(body: ForgotReq):
-    # For demo, return a reset token (in production: email it)
+async def forgot(body: ForgotReq, request: Request):
     user = await db.users.find_one({"email": body.email.lower()}, {"_id": 0})
-    if not user:
-        return {"ok": True, "message": "If account exists, reset email sent."}
-    return {"ok": True, "message": "Reset link sent to your email (demo)."}
+    # Always return ok to avoid leaking which emails are registered
+    if not user or not user.get("password_hash"):
+        return {"ok": True, "message": "If the account exists, a reset email has been sent."}
+
+    token = uuid.uuid4().hex + uuid.uuid4().hex  # 64 chars
+    expires_at = datetime.now(timezone.utc) + timedelta(hours=1)
+    await db.password_resets.insert_one({
+        "token": token,
+        "user_id": user["user_id"],
+        "email": user["email"],
+        "expires_at": expires_at.isoformat(),
+        "used": False,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    })
+
+    # Build reset URL using the Origin / Referer header so it lands on the right host
+    origin = request.headers.get("origin") or request.headers.get("referer", "").rstrip("/")
+    if origin.endswith("/"): origin = origin[:-1]
+    if not origin:
+        origin = ""  # frontend will treat empty as current origin
+    reset_url = f"{origin}/reset-password?token={token}"
+
+    html = f"""
+    <table width="100%" cellpadding="0" cellspacing="0" style="background:#f8f8f6;font-family:Helvetica,Arial,sans-serif;padding:48px 0">
+      <tr><td align="center">
+        <table width="520" cellpadding="0" cellspacing="0" style="background:#ffffff;border:1px solid #e5e5e0">
+          <tr><td style="padding:40px">
+            <div style="font-family:Georgia,serif;font-size:28px;letter-spacing:-0.5px;color:#111">{APP_NAME}</div>
+            <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#888;margin-top:24px">Password reset</div>
+            <h1 style="font-family:Georgia,serif;font-size:32px;line-height:1.1;color:#111;margin:8px 0 24px;font-weight:500">Reset your password.</h1>
+            <p style="color:#444;line-height:1.6;font-size:14px">
+              We received a request to reset the password for <strong>{user["email"]}</strong>.
+              Click the button below within one hour to choose a new password.
+              If you didn't request this, you may safely ignore this email.
+            </p>
+            <p style="margin:32px 0">
+              <a href="{reset_url}" style="background:#D94532;color:#ffffff;text-decoration:none;padding:14px 28px;display:inline-block;font-size:14px">Reset password</a>
+            </p>
+            <p style="color:#777;font-size:12px;line-height:1.6;word-break:break-all">
+              Or paste this link into your browser:<br/>
+              <span style="color:#444">{reset_url}</span>
+            </p>
+            <div style="border-top:1px solid #eee;margin-top:40px;padding-top:16px;font-size:11px;color:#999;font-family:'Courier New',monospace;letter-spacing:0.15em;text-transform:uppercase">
+              {APP_NAME} · est. 2026
+            </div>
+          </td></tr>
+        </table>
+      </td></tr>
+    </table>
+    """
+
+    if not RESEND_API_KEY:
+        logger.warning("RESEND_API_KEY missing — reset email not sent. Token=%s", token)
+        return {"ok": True, "message": "If the account exists, a reset email has been sent.", "debug_token": token}
+
+    try:
+        params = {
+            "from": SENDER_EMAIL,
+            "to": [user["email"]],
+            "subject": f"Reset your {APP_NAME} password",
+            "html": html,
+        }
+        result = await asyncio.to_thread(resend.Emails.send, params)
+        logger.info("Reset email sent id=%s", result.get("id") if isinstance(result, dict) else result)
+    except Exception as e:
+        logger.exception("Failed to send reset email: %s", e)
+        # Still return ok to avoid leaking failure mode
+    return {"ok": True, "message": "If the account exists, a reset email has been sent."}
+
+
+@api.post("/auth/reset")
+async def reset_password(body: ResetReq):
+    if len(body.new_password) < 6:
+        raise HTTPException(status_code=400, detail="Password must be at least 6 characters")
+    doc = await db.password_resets.find_one({"token": body.token}, {"_id": 0})
+    if not doc:
+        raise HTTPException(status_code=400, detail="Invalid or expired token")
+    if doc.get("used"):
+        raise HTTPException(status_code=400, detail="Token already used")
+    expires_at = doc["expires_at"]
+    if isinstance(expires_at, str):
+        expires_at = datetime.fromisoformat(expires_at)
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    if expires_at < datetime.now(timezone.utc):
+        raise HTTPException(status_code=400, detail="Token expired")
+
+    await db.users.update_one(
+        {"user_id": doc["user_id"]},
+        {"$set": {"password_hash": hash_password(body.new_password)}}
+    )
+    await db.password_resets.update_one({"token": body.token}, {"$set": {"used": True}})
+    return {"ok": True}
 
 
 # ============== AUTH: Google (Emergent OAuth) ==============
